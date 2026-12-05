@@ -1,6 +1,15 @@
-from fastapi import FastAPI
+import logging
 
-# Create our FastAPI application
+from fastapi import FastAPI, HTTPException
+from sqlalchemy.exc import SQLAlchemyError
+
+from database import check_database_connection, DB_NAME
+
+
+logger = logging.getLogger(__name__)
+
+
+# Initialize FastAPI application
 app = FastAPI(
     title="DataMind AI",
     description="AI-powered Data Analytics and Machine Learning Platform",
@@ -25,9 +34,29 @@ def home():
     }
 
 
-# Health check endpoint
+# Application health endpoint
 @app.get("/health")
 def health_check():
     return {
         "status": "healthy"
     }
+
+
+# Database health endpoint
+@app.get("/health/database")
+def database_health_check():
+    try:
+        check_database_connection()
+
+        return {
+            "database": DB_NAME,
+            "status": "connected"
+        }
+
+    except SQLAlchemyError:
+        logger.error("Database connection check failed")
+
+        raise HTTPException(
+            status_code=503,
+            detail="Database connection failed"
+        )
