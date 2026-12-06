@@ -3,6 +3,7 @@ import logging
 from fastapi import FastAPI, HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 
+from routes.dataset_routes import router as dataset_router
 from database import check_database_connection, DB_NAME
 
 
@@ -21,6 +22,10 @@ app = FastAPI(
         "auto_configure": False
     }
 )
+
+
+# Register dataset API routes
+app.include_router(dataset_router)
 
 
 # Home endpoint
