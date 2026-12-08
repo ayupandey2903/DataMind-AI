@@ -105,3 +105,37 @@ def detect_outliers(dataframe: pd.DataFrame):
         }
 
     return results
+
+def generate_distribution_profile(dataframe: pd.DataFrame):
+
+    profiles = {}
+
+    for column in dataframe.select_dtypes(include="number"):
+
+        series = dataframe[column].replace(
+            [np.inf, -np.inf], np.nan
+        ).dropna()
+
+        skew = safe_number(series.skew())
+        kurtosis = safe_number(series.kurt())
+
+        if skew is None:
+            shape = "insufficient_data"
+
+        elif skew > 0.5:
+            shape = "right_skewed"
+
+        elif skew < -0.5:
+            shape = "left_skewed"
+
+        else:
+            shape = "approximately_symmetric"
+
+        profiles[str(column)] = {
+            "valid_count": int(series.count()),
+            "skewness": skew,
+            "excess_kurtosis": kurtosis,
+            "shape_hint": shape
+        }
+
+    return profiles
